@@ -1,16 +1,21 @@
+var adminKey = process.env.ADMIN_KEY;
+if (!adminKey || !adminKey.trim()) {
+  throw new Error('ADMIN_KEY is required. Set it in your environment before starting ShopLedger.');
+}
+
 module.exports = {
   port: process.env.PORT || 3000,
 
   // used by /api/admin/export and /api/admin/reset
-  adminKey: '',
+  adminKey: adminKey,
 
   shop: {
-    name: 'Demo Shop',
-    tagline: 'Demo shop profile',
-    address: 'Demo address',
-    phone: 'Demo phone',
-    gstin: 'Demo GSTIN',
-    stateCode: 'Demo state',
+    name: 'DEMO SHOP — replace before use',
+    tagline: 'Sample shop profile — replace before use',
+    address: 'DEMO ADDRESS — replace before use',
+    phone: 'DEMO PHONE — replace before use',
+    gstin: 'DEMO GSTIN — replace before use',
+    stateCode: 'DEMO STATE — replace before use',
   },
 
   tax: {
