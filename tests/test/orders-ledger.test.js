@@ -1,5 +1,7 @@
 'use strict';
 
+process.env.ADMIN_KEY = process.env.ADMIN_KEY || 'ledger-test-key';
+
 var assert = require('node:assert/strict');
 var test = require('node:test');
 
@@ -82,6 +84,32 @@ test('positive numeric-string settlement amounts are converted without string co
   assert.equal(db.settlements[0].amount, 50);
 });
 
+test('accepts exact-cent numeric strings and records a numeric currency amount', function () {
+  var db = ledgerFixture();
+  var result = ledger.recordSettlement(db, 7, '50.25', 'cash', 'cents');
+
+  assert.equal(result.ok, true);
+  assert.equal(result.customer.totalSettled, 75.25);
+  assert.equal(result.customer.balance, 274.75);
+  assert.equal(db.settlements[0].amount, 50.25);
+  assert.equal(typeof db.settlements[0].amount, 'number');
+});
+
+[
+  ['fractional cent string', '50.001'],
+  ['fractional cent number', 50.001],
+  ['unsafe cents', Number.MAX_SAFE_INTEGER]
+].forEach(function (entry) {
+  test('rejects ' + entry[0] + ' without mutating ledger data', function () {
+    var db = ledgerFixture();
+    var before = JSON.parse(JSON.stringify(db));
+    var result = ledger.recordSettlement(db, 7, entry[1], 'cash', 'invalid precision');
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(db, before);
+  });
+});
+
 [
   ['zero', 0],
   ['negative', -1],
@@ -108,4 +136,51 @@ test('accepts a numeric string settlement for a synthetic customer', function ()
   assert.equal(typeof result.customer.balance, 'number');
   assert.equal(result.customer.balance, 275);
   assert.equal(result.customer.totalSettled, 75);
+});
+
+['cash', 'upi', 'neft'].forEach(function (mode) {
+  test('accepts documented settlement method ' + mode, function () {
+    var db = ledgerFixture();
+    var result = ledger.recordSettlement(db, 7, '20.25', mode, 'test note');
+
+    assert.equal(result.ok, true);
+    assert.equal(result.settlement.mode, mode);
+  });
+});
+
+[
+  ['unsupported method', 'cheque', 'valid note'],
+  ['object method', {}, 'valid note'],
+  ['numeric note', 'cash', 7],
+  ['oversized note', 'cash', 'x'.repeat(201)]
+].forEach(function (entry) {
+  test('rejects ' + entry[0] + ' without any ledger mutation', function () {
+    var db = ledgerFixture();
+    var before = structuredClone(db);
+    var result = ledger.recordSettlement(db, 7, '20.25', entry[1], entry[2]);
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(db, before);
+  });
+});
+
+[
+  ['opening balance', 'openingBalance', 10.001],
+  ['opening balance overflow', 'openingBalance', Number.MAX_SAFE_INTEGER],
+  ['billed total', 'totalBilled', Infinity],
+  ['billed total fractional cents', 'totalBilled', 1.001],
+  ['billed total negative', 'totalBilled', -1],
+  ['explicit null opening balance', 'openingBalance', null],
+  ['explicit null billed total', 'totalBilled', null],
+  ['explicit null settled total', 'totalSettled', null]
+].forEach(function (entry) {
+  test('rejects corrupt stored ' + entry[0] + ' without any ledger mutation', function () {
+    var db = ledgerFixture();
+    db.customers[0][entry[1]] = entry[2];
+    var before = structuredClone(db);
+    var result = ledger.recordSettlement(db, 7, '20.25', 'cash', 'test note');
+
+    assert.equal(result.ok, false);
+    assert.deepEqual(db, before);
+  });
 });

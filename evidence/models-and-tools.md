@@ -2,7 +2,7 @@
 
 ## Model
 
-The available session record does not expose an exact model identifier or version. Runtime instructions identify the agent as Codex based on GPT-6, but a more specific model name is **not recorded**. No model name is inferred for this pack.
+The available historical session record does not expose the exact Codex model/version or reasoning effort used during the submitted work. Neither is inferred or claimed here.
 
 ## Tools used
 

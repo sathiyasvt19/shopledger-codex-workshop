@@ -1,30 +1,57 @@
 # ShopLedger
 
-ShopLedger is a small Express application for inventory, billing, and a customer ledger.
+ShopLedger is a workshop starter application for retail billing, inventory, GST invoices, customer khata, settlements, and reporting. The workshop supplied the original application. This repository's documented contribution is analysis and repair of workshop tickets, regression coverage, release preparation, and documentation; it does not claim original authorship of the starter application.
 
-## Setup
+## Requirements
 
-1. Install Node.js and npm, then run `npm install`.
-2. Copy `.env.example` to `.env` and replace `ADMIN_KEY` with a long, random secret. Keep `.env` private; it is ignored by Git. `PORT` is optional and defaults to `3000`. Node does not load `.env` files by itself, so export the values into your shell before starting:
+- Node.js 18 or later and npm.
+- Network access to install the two existing dependencies (`express` and `body-parser`).
+
+The repository has no lockfile, so `npm install` resolves versions permitted by the ranges in `package.json`; installs are not pinned to an exact dependency graph.
+
+## Run a local demo
+
+1. Clone the repository and install dependencies:
 
    ```sh
-   set -a
-   . ./.env
-   set +a
+   git clone https://github.com/sathiyasvt19/shopledger-codex-workshop.git
+   cd shopledger-codex-workshop
+   npm install
    ```
-3. Initialize a local database with the committed empty template:
+
+2. Set an administrator key in the shell. Node does not load `.env` files by itself:
 
    ```sh
-   mkdir -p data
-   cp data/db.example.json data/db.json
+   export ADMIN_KEY='replace-with-a-long-random-secret'
    ```
 
-   `data/db.json` is ignored by Git. The application reads it at request time and writes changes directly to it, so keep backups private and never commit it. The template contains no customer or transaction records. Add your own products and records through the application.
-4. Review and replace the clearly labelled demo shop profile in `config.js` before producing invoices or operating the application.
-5. In the same shell where you loaded `.env`, start the server with `npm start`, then open `http://localhost:3000` (or the port you configured).
+   Alternatively, copy `.env.example` to `.env`, edit it locally, and export its values into the current shell. Never commit `.env`.
 
-The admin export and reset endpoints use `ADMIN_KEY`. Keep that credential private and set it in the runtime environment wherever the app is deployed.
+3. Create the ignored local database from the committed synthetic fixture and start the server:
 
-## Local tests
+   ```sh
+   ( set -C; cat data/db.example.json > data/db.json ) || { echo 'Database path exists; refusing to overwrite it'; exit 1; }
+   npm start
+   ```
 
-Set `ADMIN_KEY` in the environment before running the Node test files. The current invoice tests read `data/db.json`, so initialize it first; those checks use whatever local database is present. Keep any real local data private. The available suites are `node --test test/invoice.test.js`, `node --test test/inventory.test.js`, and `node --test tests/test/orders-ledger.test.js`.
+4. Open <http://127.0.0.1:3000>. The fixture contains sample-only products and a sample khata account; its orders, settlements, and audit log start empty. Replace the sample shop profile in `config.js` before producing real invoices. Local database changes are private and are not included in Git.
+
+The server binds to `127.0.0.1` by default. Set `HOST` only when you intend to expose it on another interface and have separately configured HTTPS, network access controls, and secret handling. This small application is intended for a trusted local demo, not direct public internet deployment.
+
+## Security model
+
+Order creation, cancellation, customer-directory reads, settlements, order-history reads, dashboard and GST-reconciliation reports, printable invoices, and `/api/admin/export` require the `X-Admin-Key` header. The browser prompts when protected data or an administrative action is needed and keeps the key in tab-scoped session storage. It sends the key only in a request header, never in a URL. Product catalog, coupon, and pricing-preview routes remain public so the POS can show products and calculate a cart before an order is submitted. Keep the server loopback-only unless you have separately configured HTTPS, network access controls, and secret handling.
+
+There is no reset endpoint. The server writes the local JSON database synchronously; keep private backups before operating on valuable data.
+
+## Tests
+
+Run the deterministic synthetic-data test suite with:
+
+```sh
+npm test
+```
+
+Tests use in-memory fixtures or the committed synthetic `data/db.example.json`; they do not require `data/db.json` or `.env`. Route tests stub Express and the storage layer, so they exercise handlers but are not a full HTTP integration test. Runtime startup still requires installing the declared dependencies and setting `ADMIN_KEY`.
+
+For disposable lockfile generation, dependency audit commands, real HTTP smoke checks, and a manual browser walkthrough, see [the release verification checklist](evidence/release-verification.md). Those runtime checks must be performed against a fresh copy initialized from the synthetic database fixture.

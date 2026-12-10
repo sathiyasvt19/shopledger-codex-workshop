@@ -6,6 +6,7 @@ var config = require('./config');
 var store = require('./lib/store');
 var orders = require('./lib/orders');
 var invoice = require('./lib/invoice');
+var adminAuth = require('./lib/admin-auth');
 
 var productRoutes = require('./routes/products');
 var orderRoutes = require('./routes/orders');
@@ -22,7 +23,7 @@ app.use('/api', customerRoutes);
 app.use('/api', reportRoutes);
 
 // Added Nov 2021 (Neha): Printable HTML invoice view for the accountant
-app.get('/orders/:id/invoice', function (req, res) {
+app.get('/orders/:id/invoice', adminAuth.requireAdmin, function (req, res) {
   var db = store.read();
   var o = orders.get(db, req.params.id);
   if (!o) return res.status(404).send('Order not found');
@@ -32,8 +33,8 @@ app.get('/orders/:id/invoice', function (req, res) {
 // app.get('/api/orders/:id/pdf', function (req, res) { ... });  // never finished
 
 if (require.main === module) {
-  app.listen(config.port, function () {
-    console.log('ShopLedger listening on http://localhost:' + config.port);
+  app.listen(config.port, config.host, function () {
+    console.log('ShopLedger listening on ' + config.host + ':' + config.port);
   });
 }
 

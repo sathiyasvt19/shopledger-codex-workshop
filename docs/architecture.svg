@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1140" viewBox="0 0 1600 1140" role="img" aria-labelledby="title desc">
   <title id="title">ShopLedger architecture map</title>
-  <desc id="desc">Request and data flow for ShopLedger, with workshop Ticket 1 Invoice and GST, Ticket 2 Order History and Khata, and Ticket 3 Inventory and Cancellation.</desc>
+  <desc id="desc">Request and data flow for the workshop-supplied ShopLedger starter, showing its ticket modules, admin-key gates, loopback default, and file-backed persistence.</desc>
   <defs>
     <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#64748b"/></marker>
     <marker id="arrowBlue" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="strokeWidth"><path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/></marker>
@@ -44,6 +44,7 @@
   <text x="290" y="388" class="small">tax.hsnSlabs + defaultRate → lib/tax.js and lib/invoice.js</text>
   <text x="740" y="388" class="small">coupons → lib/coupons.js and lib/invoice.js</text>
   <text x="1130" y="388" class="small">inventory settings → lib/inventory.js</text>
+  <text x="290" y="407" class="small">ADMIN_KEY → lib/admin-auth.js on writes/export · server default host: 127.0.0.1</text>
   <path d="M245 373 C260 373 262 359 280 359" class="blueEdge"/>
 
   <!-- Ticket 1 -->
@@ -55,7 +56,7 @@
   <rect x="64" y="540" width="442" height="96" rx="10" class="route"/>
   <text x="82" y="565" class="section">Direct server.js endpoint</text>
   <text x="82" y="588" class="body">GET /orders/:id/invoice</text>
-  <text x="82" y="612" class="small">server.js → store.read() → orders.get() → invoice.render()</text>
+  <text x="82" y="612" class="small">server.js → store.read() → orders.get() → invoice.render() (unauthenticated)</text>
   <rect x="64" y="648" width="442" height="106" rx="10" class="route"/>
   <text x="82" y="673" class="section">Mounted report routes (/api)</text>
   <text x="82" y="696" class="body">POST /api/pricing/preview</text>
@@ -69,8 +70,9 @@
   <text x="82" y="905" class="body"><tspan font-weight="700">lib/coupons.js</tspan> · normalizeCode(), validate(),</text>
   <text x="82" y="925" class="body">calculateDiscount()</text>
   <text x="82" y="954" class="body"><tspan font-weight="700">lib/pricing.js</tspan> · computeTotals()</text>
-  <text x="82" y="983" class="body"><tspan font-weight="700">lib/reports.js</tspan> · getGstReconciliation()</text>
-  <text x="82" y="1024" class="small">config.js: tax.hsnSlabs, tax.defaultRate, coupons</text>
+  <text x="82" y="983" class="body"><tspan font-weight="700">lib/discount-allocation.js</tspan> · cent apportionment</text>
+  <text x="82" y="1012" class="body"><tspan font-weight="700">lib/reports.js</tspan> · getGstReconciliation()</text>
+  <text x="82" y="1039" class="small">config.js: tax.hsnSlabs, tax.defaultRate, coupons</text>
 
   <!-- Ticket 2 -->
   <rect x="555" y="442" width="490" height="650" rx="16" fill="#fff" stroke="#55a6d9" stroke-width="2"/>
@@ -107,7 +109,7 @@
   <text x="1112" y="565" class="section">routes/orders.js</text>
   <text x="1112" y="590" class="body">POST /api/orders</text>
   <text x="1112" y="613" class="body">POST /api/orders/:id/cancel</text>
-  <text x="1112" y="636" class="small">create order · cancel order</text>
+  <text x="1112" y="636" class="small">admin key required · create order · cancel order</text>
   <text x="1094" y="682" class="tag" fill="#526078">LIBRARY FUNCTIONS</text>
   <rect x="1094" y="697" width="442" height="359" rx="10" class="lib"/>
   <text x="1112" y="726" class="body"><tspan font-weight="700">lib/inventory.js</tspan> · find(), check(), reserve(), release()</text>
@@ -115,9 +117,10 @@
   <text x="1112" y="798" class="body"><tspan font-weight="700">lib/ledger.js</tspan> · chargeOrderToKhata(),</text>
   <text x="1112" y="818" class="body">reverseOrderDebit()</text>
   <text x="1112" y="854" class="body"><tspan font-weight="700">lib/store.js</tspan> · read(), write(), appendAudit()</text>
-  <line x1="1112" y1="878" x2="1518" y2="878" stroke="#d6deea"/>
-  <text x="1112" y="908" class="small">Create: validate stock → reserve → save order</text>
-  <text x="1112" y="934" class="small">Cancel: mark cancelled → release stock → reverse Khata debit</text>
+  <text x="1112" y="874" class="small">write() uses a sibling temp file and atomic rename</text>
+  <line x1="1112" y1="886" x2="1518" y2="886" stroke="#d6deea"/>
+  <text x="1112" y="916" class="small">Create: validate stock → reserve → save order</text>
+  <text x="1112" y="942" class="small">Cancel: mark cancelled → release stock → reverse Khata debit</text>
   <text x="1112" y="981" class="small">config.js: inventory.allowBackorder, defaultReorderLevel</text>
   <text x="1112" y="1024" class="small">data/db.json: products · orders · customers · auditLog</text>
 

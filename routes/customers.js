@@ -1,10 +1,11 @@
 var express = require('express');
 var store = require('../lib/store');
 var ledger = require('../lib/ledger');
+var adminAuth = require('../lib/admin-auth');
 
 var router = express.Router();
 
-router.get('/customers', function (req, res) {
+router.get('/customers', adminAuth.requireAdmin, function (req, res) {
   var db = store.read();
   res.json({
     customers: ledger.listCustomers(db),
@@ -12,7 +13,7 @@ router.get('/customers', function (req, res) {
   });
 });
 
-router.post('/customers/:id/settle', function (req, res) {
+router.post('/customers/:id/settle', adminAuth.requireAdmin, function (req, res) {
   var db = store.read();
   var body = req.body || {};
 
@@ -21,8 +22,8 @@ router.post('/customers/:id/settle', function (req, res) {
     db,
     req.params.id,
     body.amount,
-    body.mode || 'upi',
-    body.note || ''
+    body.mode,
+    body.note
   );
 
   if (!result.ok) {
@@ -32,7 +33,7 @@ router.post('/customers/:id/settle', function (req, res) {
   store.appendAudit(
     db,
     'KHATA_SETTLEMENT',
-    result.customer.name + ' settled ₹' + body.amount + ' via ' + (body.mode || 'upi').toUpperCase()
+    result.customer.name + ' settled ₹' + result.settlement.amount + ' via ' + result.settlement.mode.toUpperCase()
   );
   store.write(db);
 

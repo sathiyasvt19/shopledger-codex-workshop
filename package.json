@@ -5,10 +5,13 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "node --require ./scripts/env-bootstrap.cjs --test"
   },
   "author": "Rohit <rohit@shopledger.invalid>",
   "license": "ISC",
+  "engines": {
+    "node": ">=18"
+  },
   "dependencies": {
     "body-parser": "^1.19.0",
     "express": "^4.17.1"

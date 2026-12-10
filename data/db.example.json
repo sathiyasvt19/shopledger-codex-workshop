@@ -1,8 +1,58 @@
 {
   "nextOrderId": 1001,
   "nextSettlementId": 501,
-  "products": [],
-  "customers": [],
+  "products": [
+    {
+      "id": 1,
+      "sku": "SAMPLE-RICE",
+      "name": "Sample Rice",
+      "category": "Staples & Grains",
+      "unit": "kg",
+      "hsn": "1006",
+      "price": 64,
+      "stock": 25,
+      "reserved": 0,
+      "reorderLevel": 5
+    },
+    {
+      "id": 2,
+      "sku": "SAMPLE-GHEE",
+      "name": "Sample Ghee",
+      "category": "Dairy & Ghee",
+      "unit": "jar",
+      "hsn": "0405",
+      "price": 240,
+      "stock": 12,
+      "reserved": 0,
+      "reorderLevel": 3
+    },
+    {
+      "id": 3,
+      "sku": "SAMPLE-TEA",
+      "name": "Sample Tea",
+      "category": "Beverages & Packaged",
+      "unit": "pack",
+      "hsn": "0902",
+      "price": 150,
+      "stock": 18,
+      "reserved": 0,
+      "reorderLevel": 4
+    }
+  ],
+  "customers": [
+    {
+      "id": 1,
+      "name": "Sample Khata Account",
+      "type": "Retail",
+      "phone": "",
+      "gstin": "",
+      "creditLimit": 5000,
+      "openingBalance": 0,
+      "totalBilled": 0,
+      "totalSettled": 0,
+      "balance": 0
+    }
+  ],
   "orders": [],
   "settlements": [],
   "auditLog": []

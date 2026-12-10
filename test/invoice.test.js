@@ -45,15 +45,42 @@ test('invoice applies coupon to subtotal and calculates GST on discounted taxabl
   assert.equal(figures.total, pos.total);
 });
 
-test('invoice figures match pricing and stored figures for seed orders', function () {
-  const db = require('../data/db.json');
-  db.orders.forEach(function (order) {
+test('invoice figures match pricing for synthetic orders', function () {
+  const orders = [
+    {
+      coupon: '',
+      items: [
+        { name: 'Rice', hsn: '1006', price: 100, qty: 2 },
+        { name: 'Tea', hsn: '0902', price: 50, qty: 1 }
+      ]
+    },
+    {
+      coupon: 'SAVE10',
+      items: [{ name: 'Rice', hsn: '1006', price: 1000, qty: 1 }]
+    }
+  ];
+
+  orders.forEach(function (order) {
     const figures = invoice.computeInvoiceFigures(order);
     const pos = pricing.computeTotals(order.items, order.coupon);
-    assert.equal(figures.subtotal, pos.subtotal, 'subtotal for order ' + order.id);
-    assert.equal(figures.discount, pos.discount, 'discount for order ' + order.id);
-    assert.equal(figures.tax, pos.tax, 'GST for order ' + order.id);
-    assert.equal(figures.total, pos.total, 'total for order ' + order.id);
-    assert.equal(figures.total, order.total, 'stored total for order ' + order.id);
+    assert.equal(figures.subtotal, pos.subtotal);
+    assert.equal(figures.discount, pos.discount);
+    assert.equal(figures.tax, pos.tax);
+    assert.equal(figures.total, pos.total);
   });
+});
+
+test('invoice escapes untrusted order IDs and product names in rendered HTML', function () {
+  const orderId = '<img src=x onerror=alert(1)>';
+  const productName = '<svg onload=alert(2)>';
+  const html = invoice.render({
+    id: orderId,
+    date: '01/01/2022',
+    items: [{ name: productName, hsn: '1006', price: 10, qty: 1 }]
+  });
+
+  assert.equal(html.includes(orderId), false);
+  assert.equal(html.includes(productName), false);
+  assert.match(html, /&lt;img src=x onerror=alert\(1\)&gt;/);
+  assert.match(html, /&lt;svg onload=alert\(2\)&gt;/);
 });

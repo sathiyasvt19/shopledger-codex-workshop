@@ -4,10 +4,11 @@ var store = require('../lib/store');
 var reports = require('../lib/reports');
 var pricing = require('../lib/pricing');
 var coupons = require('../lib/coupons');
+var adminAuth = require('../lib/admin-auth');
 
 var router = express.Router();
 
-router.get('/reports/dashboard', function (req, res) {
+router.get('/reports/dashboard', adminAuth.requireAdmin, function (req, res) {
   var db = store.read();
   res.json({
     shop: config.shop,
@@ -16,7 +17,7 @@ router.get('/reports/dashboard', function (req, res) {
   });
 });
 
-router.get('/reports/gst-reconciliation', function (req, res) {
+router.get('/reports/gst-reconciliation', adminAuth.requireAdmin, function (req, res) {
   var db = store.read();
   res.json(reports.getGstReconciliation(db));
 });
@@ -58,8 +59,7 @@ router.post('/pricing/preview', function (req, res) {
   });
 });
 
-router.get('/admin/export', function (req, res) {
-  if (req.query.key != config.adminKey) return res.sendStatus(403);
+router.get('/admin/export', adminAuth.requireAdmin, function (req, res) {
   res.json(store.read());
 });
 
